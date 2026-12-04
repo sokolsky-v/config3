@@ -57,7 +57,12 @@ void VirtualMachine::Step() {
         const std::size_t src_addr = static_cast<std::size_t>(instr.field_c);
         WriteCell(dst_addr, ReadCell(src_addr));
     } else if (instr.opcode == kOpcodeLe) {
-        throw std::runtime_error("Opcode '<=' is not implemented in Stage 3");
+        const std::size_t lhs_addr = static_cast<std::size_t>(instr.field_b);
+        const std::size_t rhs_addr = static_cast<std::size_t>(instr.field_c);
+        const std::int64_t lhs_val = ReadCell(lhs_addr);
+        const std::int64_t rhs_val = ReadCell(rhs_addr);
+        const std::int64_t result = (lhs_val <= rhs_val) ? 1 : 0;
+        WriteCell(lhs_addr, result);
     } else {
         throw std::runtime_error(
             "Unsupported opcode during execution: " +

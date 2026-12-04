@@ -1,0 +1,19 @@
+program:
+  - op: load_const
+    value: 15
+    addr: 1
+  - op: load_const
+    value: 20
+    addr: 2
+  - op: le
+    lhs_addr: 1
+    rhs_addr: 2
+  - op: load_const
+    value: 100
+    addr: 3
+  - op: load_const
+    value: 50
+    addr: 4
+  - op: le
+    lhs_addr: 3
+    rhs_addr: 4
