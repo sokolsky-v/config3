@@ -1,0 +1,13 @@
+program:
+  - op: load_const
+    value: 537
+    addr: 8
+  - op: read_mem
+    src_addr: 12
+    dst_addr: 13
+  - op: write_mem
+    dst_addr: 1
+    src_addr: 9
+  - op: le
+    lhs_addr: 0
+    rhs_addr: 217
