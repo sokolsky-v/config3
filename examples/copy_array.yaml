@@ -1,0 +1,46 @@
+program:
+  - op: load_const
+    value: 100
+    addr: 10
+  - op: load_const
+    value: 200
+    addr: 11
+  - op: load_const
+    value: 300
+    addr: 12
+  - op: load_const
+    value: 10
+    addr: 1
+  - op: load_const
+    value: 13
+    addr: 2
+  - op: read_mem
+    src_addr: 1
+    dst_addr: 3
+  - op: write_mem
+    dst_addr: 2
+    src_addr: 3
+  - op: load_const
+    value: 11
+    addr: 1
+  - op: load_const
+    value: 14
+    addr: 2
+  - op: read_mem
+    src_addr: 1
+    dst_addr: 3
+  - op: write_mem
+    dst_addr: 2
+    src_addr: 3
+  - op: load_const
+    value: 12
+    addr: 1
+  - op: load_const
+    value: 15
+    addr: 2
+  - op: read_mem
+    src_addr: 1
+    dst_addr: 3
+  - op: write_mem
+    dst_addr: 2
+    src_addr: 3

@@ -189,6 +189,23 @@ std::vector<std::uint8_t> WordToBytes(std::uint64_t word, std::size_t size) {
     return out;
 }
 
+std::uint64_t BytesToWord(const std::uint8_t* data, std::size_t size) {
+    std::uint64_t word = 0;
+    for (std::size_t i = 0; i < size; ++i) {
+        word |= static_cast<std::uint64_t>(data[i]) << (i * 8U);
+    }
+    return word;
+}
+
+std::int64_t SignExtend(std::uint64_t raw, int bits) {
+    const std::uint64_t sign_bit = 1ULL << (bits - 1);
+    if ((raw & sign_bit) == 0ULL) {
+        return static_cast<std::int64_t>(raw);
+    }
+    const std::uint64_t mask = (~0ULL) << bits;
+    return static_cast<std::int64_t>(raw | mask);
+}
+
 }  // namespace
 
 CliOptions ParseCliArgs(int argc, char* argv[]) {
@@ -305,6 +322,61 @@ std::string FormatBytesForTest(const std::vector<std::uint8_t>& bytes) {
         out << "0x" << std::setw(2) << static_cast<unsigned int>(bytes[i]);
     }
     return out.str();
+}
+
+IrInstruction DecodeInstruction(
+    const std::uint8_t* data,
+    std::size_t available_bytes,
+    std::size_t& consumed_bytes
+) {
+    if (data == nullptr || available_bytes == 0) {
+        throw std::runtime_error("Unexpected end of binary stream");
+    }
+
+    const int opcode = static_cast<int>(data[0] & 0x3FU);
+    if (opcode == kOpcodeLoadConst) {
+        constexpr std::size_t kLen = 4;
+        if (available_bytes < kLen) {
+            throw std::runtime_error("Truncated load_const instruction");
+        }
+        const std::uint64_t word = BytesToWord(data, kLen);
+        consumed_bytes = kLen;
+        return IrInstruction{
+            opcode,
+            SignExtend((word >> 6) & 0x7FFFULL, 15),
+            static_cast<std::int64_t>((word >> 21) & 0xFULL)
+        };
+    }
+    if (opcode == kOpcodeReadMem || opcode == kOpcodeWriteMem) {
+        constexpr std::size_t kLen = 2;
+        if (available_bytes < kLen) {
+            throw std::runtime_error("Truncated memory instruction");
+        }
+        const std::uint64_t word = BytesToWord(data, kLen);
+        consumed_bytes = kLen;
+        return IrInstruction{
+            opcode,
+            static_cast<std::int64_t>((word >> 6) & 0xFULL),
+            static_cast<std::int64_t>((word >> 10) & 0xFULL)
+        };
+    }
+    if (opcode == kOpcodeLe) {
+        constexpr std::size_t kLen = 6;
+        if (available_bytes < kLen) {
+            throw std::runtime_error("Truncated le instruction");
+        }
+        const std::uint64_t word = BytesToWord(data, kLen);
+        consumed_bytes = kLen;
+        return IrInstruction{
+            opcode,
+            static_cast<std::int64_t>((word >> 6) & 0xFULL),
+            SignExtend((word >> 10) & 0x7FFFFFFFULL, 31)
+        };
+    }
+
+    throw std::runtime_error(
+        "Unknown opcode in binary: " + std::to_string(opcode)
+    );
 }
 
 }  // namespace uvm

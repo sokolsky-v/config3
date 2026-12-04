@@ -41,4 +41,10 @@ std::vector<std::uint8_t> AssembleToBytes(
 );
 std::string FormatBytesForTest(const std::vector<std::uint8_t>& bytes);
 
+IrInstruction DecodeInstruction(
+    const std::uint8_t* data,
+    std::size_t available_bytes,
+    std::size_t& consumed_bytes
+);
+
 }  // namespace uvm
