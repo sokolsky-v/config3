@@ -35,4 +35,10 @@ CliOptions ParseCliArgs(int argc, char* argv[]);
 std::vector<IrInstruction> AssembleToIr(const std::filesystem::path& source_path);
 std::string FormatIrForTest(const std::vector<IrInstruction>& program_ir);
 
+std::vector<std::uint8_t> EncodeInstruction(const IrInstruction& instr);
+std::vector<std::uint8_t> AssembleToBytes(
+    const std::vector<IrInstruction>& program_ir
+);
+std::string FormatBytesForTest(const std::vector<std::uint8_t>& bytes);
+
 }  // namespace uvm

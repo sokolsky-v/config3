@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <fstream>
+#include <iomanip>
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
@@ -164,6 +165,30 @@ std::vector<RawEntry> ParseYamlEntries(const std::filesystem::path& path) {
     return entries;
 }
 
+std::uint64_t PackLittleEndian(
+    std::uint64_t value,
+    int opcode,
+    int b_shift,
+    std::uint64_t b_mask,
+    int c_shift,
+    std::uint64_t c_mask,
+    std::uint64_t field_b,
+    std::uint64_t field_c
+) {
+    value |= static_cast<std::uint64_t>(opcode) & 0x3FULL;
+    value |= (field_b & b_mask) << b_shift;
+    value |= (field_c & c_mask) << c_shift;
+    return value;
+}
+
+std::vector<std::uint8_t> WordToBytes(std::uint64_t word, std::size_t size) {
+    std::vector<std::uint8_t> out(size, 0);
+    for (std::size_t i = 0; i < size; ++i) {
+        out[i] = static_cast<std::uint8_t>((word >> (i * 8U)) & 0xFFULL);
+    }
+    return out;
+}
+
 }  // namespace
 
 CliOptions ParseCliArgs(int argc, char* argv[]) {
@@ -221,6 +246,63 @@ std::string FormatIrForTest(const std::vector<IrInstruction>& program_ir) {
         if (i + 1 < program_ir.size()) {
             out << "\n";
         }
+    }
+    return out.str();
+}
+
+std::vector<std::uint8_t> EncodeInstruction(const IrInstruction& instr) {
+    const auto b = static_cast<std::uint64_t>(instr.field_b);
+    const auto c = static_cast<std::uint64_t>(instr.field_c);
+
+    if (instr.opcode == kOpcodeLoadConst) {
+        const std::uint64_t word = PackLittleEndian(
+            0ULL, kOpcodeLoadConst, 6, 0x7FFFULL, 21, 0xFULL, b, c
+        );
+        return WordToBytes(word, 4);
+    }
+    if (instr.opcode == kOpcodeReadMem) {
+        const std::uint64_t word = PackLittleEndian(
+            0ULL, kOpcodeReadMem, 6, 0xFULL, 10, 0xFULL, b, c
+        );
+        return WordToBytes(word, 2);
+    }
+    if (instr.opcode == kOpcodeWriteMem) {
+        const std::uint64_t word = PackLittleEndian(
+            0ULL, kOpcodeWriteMem, 6, 0xFULL, 10, 0xFULL, b, c
+        );
+        return WordToBytes(word, 2);
+    }
+    if (instr.opcode == kOpcodeLe) {
+        const std::uint64_t word = PackLittleEndian(
+            0ULL, kOpcodeLe, 6, 0xFULL, 10, 0x7FFFFFFFULL, b, c
+        );
+        return WordToBytes(word, 6);
+    }
+
+    throw std::runtime_error(
+        "Unsupported opcode in encoder: " + std::to_string(instr.opcode)
+    );
+}
+
+std::vector<std::uint8_t> AssembleToBytes(
+    const std::vector<IrInstruction>& program_ir
+) {
+    std::vector<std::uint8_t> machine_code;
+    for (const auto& instr : program_ir) {
+        const auto encoded = EncodeInstruction(instr);
+        machine_code.insert(machine_code.end(), encoded.begin(), encoded.end());
+    }
+    return machine_code;
+}
+
+std::string FormatBytesForTest(const std::vector<std::uint8_t>& bytes) {
+    std::ostringstream out;
+    out << std::hex << std::uppercase << std::setfill('0');
+    for (std::size_t i = 0; i < bytes.size(); ++i) {
+        if (i > 0) {
+            out << ", ";
+        }
+        out << "0x" << std::setw(2) << static_cast<unsigned int>(bytes[i]);
     }
     return out.str();
 }
