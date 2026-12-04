@@ -1,0 +1,149 @@
+program:
+  # Вектор A в ячейках 10..14: [5, 12, 20, 8, 100]
+  - op: load_const
+    value: 5
+    addr: 10
+  - op: load_const
+    value: 12
+    addr: 11
+  - op: load_const
+    value: 20
+    addr: 12
+  - op: load_const
+    value: 8
+    addr: 13
+  - op: load_const
+    value: 100
+    addr: 14
+
+  # Вектор B в ячейках 20..24: [10, 12, 15, 3, 100]
+  - op: load_const
+    value: 10
+    addr: 20
+  - op: load_const
+    value: 12
+    addr: 21
+  - op: load_const
+    value: 15
+    addr: 22
+  - op: load_const
+    value: 3
+    addr: 23
+  - op: load_const
+    value: 100
+    addr: 24
+
+  # Элемент 0: 5 <= 10 -> 1 в ячейку 1
+  - op: load_const
+    value: 10
+    addr: 1
+  - op: load_const
+    value: 20
+    addr: 2
+  - op: read_mem
+    src_addr: 1
+    dst_addr: 3
+  - op: read_mem
+    src_addr: 2
+    dst_addr: 4
+  - op: le
+    lhs_addr: 3
+    rhs_addr: 4
+  - op: load_const
+    value: 30
+    addr: 5
+  - op: write_mem
+    dst_addr: 5
+    src_addr: 3
+
+  # Элемент 1: 12 <= 12 -> 1 в ячейку 1
+  - op: load_const
+    value: 11
+    addr: 1
+  - op: load_const
+    value: 21
+    addr: 2
+  - op: read_mem
+    src_addr: 1
+    dst_addr: 3
+  - op: read_mem
+    src_addr: 2
+    dst_addr: 4
+  - op: le
+    lhs_addr: 3
+    rhs_addr: 4
+  - op: load_const
+    value: 31
+    addr: 5
+  - op: write_mem
+    dst_addr: 5
+    src_addr: 3
+
+  # Элемент 2: 20 <= 15 -> 0 в ячейку 1
+  - op: load_const
+    value: 12
+    addr: 1
+  - op: load_const
+    value: 22
+    addr: 2
+  - op: read_mem
+    src_addr: 1
+    dst_addr: 3
+  - op: read_mem
+    src_addr: 2
+    dst_addr: 4
+  - op: le
+    lhs_addr: 3
+    rhs_addr: 4
+  - op: load_const
+    value: 32
+    addr: 5
+  - op: write_mem
+    dst_addr: 5
+    src_addr: 3
+
+  # Элемент 3: 8 <= 3 -> 0 в ячейку 1
+  - op: load_const
+    value: 13
+    addr: 1
+  - op: load_const
+    value: 23
+    addr: 2
+  - op: read_mem
+    src_addr: 1
+    dst_addr: 3
+  - op: read_mem
+    src_addr: 2
+    dst_addr: 4
+  - op: le
+    lhs_addr: 3
+    rhs_addr: 4
+  - op: load_const
+    value: 33
+    addr: 5
+  - op: write_mem
+    dst_addr: 5
+    src_addr: 3
+
+  # Элемент 4: 100 <= 100 -> 1 в ячейку 1
+  - op: load_const
+    value: 14
+    addr: 1
+  - op: load_const
+    value: 24
+    addr: 2
+  - op: read_mem
+    src_addr: 1
+    dst_addr: 3
+  - op: read_mem
+    src_addr: 2
+    dst_addr: 4
+  - op: le
+    lhs_addr: 3
+    rhs_addr: 4
+  - op: load_const
+    value: 34
+    addr: 5
+  - op: write_mem
+    dst_addr: 5
+    src_addr: 3
